@@ -1,4 +1,4 @@
-//@ts-ignore
+import type { ReactNode } from "react";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import { ThemeProvider } from "next-themes";
@@ -22,7 +22,6 @@ export const metadata = {
       "Read the latest tech stories with a blazing fast Next.js Hacker News Portal.",
     url: "https://hn-news-two.vercel.app",
     siteName: "Hacker News Portal",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     type: "website",
   },
   twitter: {
@@ -35,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>

@@ -1,13 +1,14 @@
 "use client";
-import { motion, type Variants } from "framer-motion";
+import { motion, type Variants } from "motion/react";
 import Link from "next/link";
-import NewsLetter from "./components/Newsletter";
+import BookmarkButton from "@/app/components/BookmarkButton";
 import SearchInput from "./components/SearchInput";
 import { TrendingUp, Flame, MessageSquare, User } from "lucide-react";
 
 type Story = {
   objectID: string;
   title: string;
+  url?: string;
   points?: number;
   author?: string;
   num_comments?: number;
@@ -57,7 +58,7 @@ export default function HomeClient({ stories }: { stories: Story[] }) {
             <Flame size={12} color="var(--signal)" />
             <span style={{ color: "var(--signal)" }}>{stories.length}</span>
           </div>
-          <div>stories today</div>
+          <div>front-page stories</div>
         </div>
       </div>
 
@@ -112,9 +113,10 @@ export default function HomeClient({ stories }: { stories: Story[] }) {
               variants={cardAnim}
               className="card"
             >
-              <span className="card-index">
-                #{String(i + 1).padStart(2, "0")}
-              </span>
+              <div className="card-topline">
+                <span className="card-index">#{String(i + 1).padStart(2, "0")}</span>
+                <BookmarkButton compact story={{ id: item.objectID, title: item.title, url: item.url, points: item.points, author: item.author, num_comments: item.num_comments }} />
+              </div>
               <Link href={`/item/${item.objectID}`} className="card-title">
                 {item.title}
               </Link>
@@ -134,10 +136,6 @@ export default function HomeClient({ stories }: { stories: Story[] }) {
         </motion.div>
       )}
 
-      {/* ── Newsletter ── */}
-      <div style={{ marginTop: 36 }}>
-        <NewsLetter />
-      </div>
     </motion.main>
   );
 }

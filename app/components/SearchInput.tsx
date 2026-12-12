@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { fetchHN } from "@/app/lib/hnApi";
 import { Search, Loader2, Clock, ArrowRight } from "lucide-react";
 
@@ -39,22 +39,24 @@ export default function SearchInput() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       abortRef.current?.abort();
-      abortRef.current = new AbortController();
+      const controller = new AbortController();
+      abortRef.current = controller;
       setLoading(true);
       try {
         const d = await fetchHN<HNResp<Story>>(
-          `https://hn.algolia.com/api/v1/search?query=${query}&tags=story`,
-          { signal: abortRef.current.signal },
+          `https://hn.algolia.com/api/v1/search?${new URLSearchParams({ query, tags: "story" }).toString()}`,
+          { signal: controller.signal },
         );
-        setSuggestions(d.hits.slice(0, 6));
-      } catch (e: any) {
-        if (e.name !== "AbortError") console.error(e);
+        if (!controller.signal.aborted) setSuggestions(d.hits.slice(0, 6));
+      } catch (error: unknown) {
+        if (!controller.signal.aborted && (!(error instanceof Error) || error.name !== "AbortError")) console.error(error);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 300);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      abortRef.current?.abort();
     };
   }, [query]);
 

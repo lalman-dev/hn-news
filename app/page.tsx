@@ -4,6 +4,7 @@ import { fetchHN } from "./lib/hnApi";
 type Story = {
   objectID: string;
   title: string;
+  url?: string;
   points?: number;
   author?: string;
   num_comments?: number;
@@ -12,6 +13,8 @@ type Story = {
 type HNResponse<T> = {
   hits: T[];
 };
+
+export const revalidate = 60;
 
 export default async function HomePage() {
   const res = await fetchHN<HNResponse<Story>>(

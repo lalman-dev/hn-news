@@ -1,70 +1,11 @@
+import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable } from 'react-native';
-
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import { Platform } from 'react-native';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'info', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
-    </Tabs>
-  );
+  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#f36b32', tabBarInactiveTintColor: '#8d857a', tabBarStyle: { backgroundColor: '#fffefa', borderTopColor: '#e8e2d8', height: Platform.OS === 'ios' ? 84 : 64, paddingTop: 8, paddingBottom: Platform.OS === 'ios' ? 24 : 8 }, tabBarLabelStyle: { fontSize: 10, fontWeight: '600' } }}>
+    <Tabs.Screen name="index" options={{ title: 'Stories', tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'newspaper', android: 'article', web: 'article' }} tintColor={color} size={21} /> }} />
+    <Tabs.Screen name="search" options={{ title: 'Search', tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={color} size={21} /> }} />
+    <Tabs.Screen name="saved" options={{ title: 'Saved', tabBarIcon: ({ color }) => <SymbolView name={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} tintColor={color} size={21} /> }} />
+  </Tabs>;
 }

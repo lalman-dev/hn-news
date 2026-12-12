@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Link from "next/link";
+import BookmarkButton from "@/app/components/BookmarkButton";
 import { fetchHN } from "@/app/lib/hnApi";
 import SkeletonCard from "@/app/components/SkeletonCard";
 import { Flame, MessageSquare, User, Search } from "lucide-react";
@@ -34,24 +35,27 @@ export default function SearchPage() {
 
   useEffect(() => {
     if (!keyword) return;
-    const run = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const d = await fetchHN<HNResp<Story>>(
-          `https://hn.algolia.com/api/v1/search?query=${keyword}&tags=story`,
-        );
-        setResults(d.hits || []);
-      } catch {
-        setError("Failed to load search results");
-      } finally {
-        setLoading(false);
-      }
-    };
-    run();
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    const params = new URLSearchParams({ query: keyword, tags: "story" });
+    void fetchHN<HNResp<Story>>(
+      `https://hn.algolia.com/api/v1/search?${params.toString()}`,
+      { signal: controller.signal },
+    )
+      .then((data) => {
+        if (!controller.signal.aborted) setResults(data.hits || []);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Failed to load search results");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [keyword]);
 
-  const decoded = decodeURIComponent(keyword);
+  const decoded = keyword;
 
   return (
     <motion.main
@@ -131,9 +135,10 @@ export default function SearchPage() {
               variants={cardAnim}
               className="card"
             >
-              <span className="card-index">
-                #{String(i + 1).padStart(2, "0")}
-              </span>
+              <div className="card-topline">
+                <span className="card-index">#{String(i + 1).padStart(2, "0")}</span>
+                <BookmarkButton compact story={{ id: hit.objectID, title: hit.title, url: hit.url, points: hit.points, author: hit.author, num_comments: hit.num_comments }} />
+              </div>
               <Link href={`/item/${hit.objectID}`} className="card-title">
                 {hit.title}
               </Link>
