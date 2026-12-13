@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Hacker News",
+    "name": "HN News",
     "slug": "hacker-news-portal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hnportal",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
