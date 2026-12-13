@@ -1,5 +1,5 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { RefreshCw } from "lucide-react";
 
 export default function ErrorPage({

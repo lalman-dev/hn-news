@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 import Providers from "./providers";
 
 export const metadata = {
+  metadataBase: new URL("https://hn-news-two.vercel.app"),
   title: { default: "Hacker News Portal", template: "%s | HN Portal" },
   description:
     "A fast and modern Hacker News Portal built with Next.js App Router.",

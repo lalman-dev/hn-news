@@ -1,11 +1,13 @@
 "use client";
-import { motion, type Variants } from "framer-motion";
+import { motion, type Variants } from "motion/react";
 import Link from "next/link";
+import BookmarkButton from "@/app/components/BookmarkButton";
 import { Flame, MessageSquare, User, Tag } from "lucide-react";
 
 type Hit = {
   objectID: string;
   title: string;
+  url?: string;
   points?: number;
   author?: string;
   num_comments?: number;
@@ -82,9 +84,10 @@ export default function CategoryClient({
               variants={cardAnim}
               className="card"
             >
-              <span className="card-index">
-                #{String(i + 1).padStart(2, "0")}
-              </span>
+              <div className="card-topline">
+                <span className="card-index">#{String(i + 1).padStart(2, "0")}</span>
+                <BookmarkButton compact story={{ id: item.objectID, title: item.title, url: item.url, points: item.points, author: item.author, num_comments: item.num_comments }} />
+              </div>
               <Link href={`/item/${item.objectID}`} className="card-title">
                 {item.title}
               </Link>

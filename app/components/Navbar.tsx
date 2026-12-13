@@ -2,19 +2,17 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 
 const cats = [
-  { label: "Tech", slug: "tech" },
-  { label: "Science", slug: "science" },
-  { label: "Games", slug: "games" },
-  { label: "Business", slug: "business" },
-  { label: "AI", slug: "ai" },
-  { label: "Programming", slug: "programming" },
-  { label: "Startups", slug: "startups" },
-  { label: "Security", slug: "cybersecurity" },
-  { label: "Design", slug: "design" },
+  { label: "Top", slug: "top" },
+  { label: "New", slug: "new" },
+  { label: "Best", slug: "best" },
+  { label: "Ask HN", slug: "ask" },
+  { label: "Show HN", slug: "show" },
+  { label: "Jobs", slug: "jobs" },
+  { label: "Saved", slug: "saved" },
 ];
 
 export default function Navbar() {
@@ -48,10 +46,10 @@ export default function Navbar() {
       >
         <div className="nav-inner">
           {/* Logo */}
-          <Link href="/" className="nav-logo" aria-label="HN Portal home">
+          <Link href="/" className="nav-logo" aria-label="HN News home">
             <span className="nav-logo-accent">HN</span>
             <span className="nav-logo-slash">/</span>
-            <span>PORTAL</span>
+            <span className="nav-logo-word">PORTAL</span>
           </Link>
 
           {/* Desktop categories */}
