@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import BookmarkButton from "@/app/components/BookmarkButton";
+import ArticlePreview from "@/app/components/ArticlePreview";
 import { fetchHN } from "@/app/lib/hnApi";
 import {
   ExternalLink,
@@ -202,6 +203,13 @@ export default function ItemPage() {
               </a>
             )}
           </div>
+
+          {item.url && isSafeExternalUrl(item.url) && (
+            <section className="item-publication" aria-label="Original publication preview">
+              <p className="item-publication-kicker">FROM THE ORIGINAL PUBLICATION</p>
+              <ArticlePreview url={item.url} title={item.title ?? "Article"} variant="feature" />
+            </section>
+          )}
 
           {/* Comments */}
           <div>

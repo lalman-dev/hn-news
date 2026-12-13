@@ -46,10 +46,10 @@ export default function Navbar() {
       >
         <div className="nav-inner">
           {/* Logo */}
-          <Link href="/" className="nav-logo" aria-label="HN Portal home">
+          <Link href="/" className="nav-logo" aria-label="HN News home">
             <span className="nav-logo-accent">HN</span>
             <span className="nav-logo-slash">/</span>
-            <span>PORTAL</span>
+            <span className="nav-logo-word">PORTAL</span>
           </Link>
 
           {/* Desktop categories */}

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import type { HNItem } from '@/lib/hn/types';
 import { isBookmarked, removeBookmark, saveBookmark } from '@/lib/bookmarks/storage';
 
-const colors = { ink: '#24211d', muted: '#827b70', orange: '#f36b32', line: '#e9e4dc', paper: '#fffefa' };
+const colors = { ink: '#17251f', muted: '#718077', orange: '#8fbf36', line: '#dce4d9', paper: '#fbfcf8' };
 
 function age(time: number) {
   const minutes = Math.max(0, Math.floor(Date.now() / 1000 - time) / 60);
@@ -47,16 +47,16 @@ export default function StoryCard({ item, index }: { item: HNItem; index: number
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.paper, paddingHorizontal: 18, paddingVertical: 17, borderBottomWidth: 1, borderBottomColor: colors.line },
-  pressed: { backgroundColor: '#f7f2e9' },
+  card: { backgroundColor: colors.paper, paddingHorizontal: 22, paddingVertical: 19, borderBottomWidth: 1, borderBottomColor: colors.line },
+  pressed: { backgroundColor: '#e9eee5' },
   topline: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 9 },
-  index: { color: colors.orange, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  index: { color: colors.orange, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
   domain: { flex: 1, color: colors.muted, fontSize: 10, fontWeight: '600', letterSpacing: 1.1, textTransform: 'uppercase' },
   bookmark: { color: colors.muted, fontSize: 22, lineHeight: 22 },
   bookmarked: { color: colors.orange },
-  title: { color: colors.ink, fontSize: 16, lineHeight: 23, fontWeight: '600', letterSpacing: -0.25 },
+  title: { color: colors.ink, fontSize: 16, lineHeight: 23, fontWeight: '700', letterSpacing: -0.35 },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7, marginTop: 12 },
   points: { color: colors.orange, fontSize: 11, fontWeight: '700' },
-  dot: { color: '#b4ada2', fontSize: 12 },
+  dot: { color: '#a9b5aa', fontSize: 12 },
   metaText: { color: colors.muted, fontSize: 11 },
 });
