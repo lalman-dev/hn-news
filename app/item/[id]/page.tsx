@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
+import BookmarkButton from "@/app/components/BookmarkButton";
+import ArticlePreview from "@/app/components/ArticlePreview";
 import { fetchHN } from "@/app/lib/hnApi";
 import {
   ExternalLink,
@@ -16,19 +18,49 @@ import {
 
 type Comment = {
   id: number;
-  author: string;
-  text: string;
+  author?: string;
+  text?: string;
   children?: Comment[];
 };
 type Item = {
   id: number;
-  title: string;
+  title?: string;
   url?: string;
   points?: number;
   author?: string;
   num_comments?: number;
   children?: Comment[];
 };
+
+
+function isSafeExternalUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value);
+}
+
+function sanitizeCommentHtml(input: string): string {
+  if (typeof window === "undefined") return input.replace(/<[^>]*>/g, " ");
+  const parsed = new DOMParser().parseFromString(input, "text/html");
+  const allowed = new Set(["P", "BR", "A", "STRONG", "B", "EM", "I", "CODE", "PRE", "UL", "OL", "LI", "BLOCKQUOTE"]);
+  const walker = parsed.createTreeWalker(parsed.body, NodeFilter.SHOW_ELEMENT);
+  const elements: Element[] = [];
+  while (walker.nextNode()) elements.push(walker.currentNode as Element);
+  for (const element of elements) {
+    if (!allowed.has(element.tagName)) {
+      element.replaceWith(...Array.from(element.childNodes));
+      continue;
+    }
+    for (const attribute of Array.from(element.attributes)) {
+      if (element.tagName !== "A" || attribute.name !== "href") element.removeAttribute(attribute.name);
+    }
+    if (element.tagName === "A") {
+      const href = element.getAttribute("href") ?? "";
+      if (!/^https?:\/\//i.test(href)) element.removeAttribute("href");
+      element.setAttribute("target", "_blank");
+      element.setAttribute("rel", "noopener noreferrer nofollow");
+    }
+  }
+  return parsed.body.innerHTML;
+}
 
 export default function ItemPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,21 +70,24 @@ export default function ItemPage() {
 
   useEffect(() => {
     if (!id) return;
+    const controller = new AbortController();
     const run = async () => {
       setLoading(true);
       setError("");
       try {
         const d = await fetchHN<Item>(
-          `https://hn.algolia.com/api/v1/items/${id}`,
+          `https://hn.algolia.com/api/v1/items/${encodeURIComponent(id)}`,
+          { signal: controller.signal },
         );
-        setItem(d);
+        if (!controller.signal.aborted) setItem(d);
       } catch {
-        setError("Failed to load item");
+        if (!controller.signal.aborted) setError("Failed to load item");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
-    run();
+    void run();
+    return () => controller.abort();
   }, [id]);
 
   return (
@@ -136,7 +171,8 @@ export default function ItemPage() {
         <>
           {/* Hero */}
           <div className="item-hero">
-            <h1 className="item-hero-title">{item.title}</h1>
+            <div className="item-actions"><BookmarkButton story={{ id: String(item.id), title: item.title ?? "Untitled story", url: item.url, points: item.points, author: item.author, num_comments: item.num_comments }} /></div>
+            <h1 className="item-hero-title">{item.title ?? "Untitled story"}</h1>
             <div
               style={{
                 display: "flex",
@@ -155,18 +191,25 @@ export default function ItemPage() {
                 <User size={9} /> {item.author}
               </span>
             </div>
-            {item.url && (
-              <Link
+            {item.url && isSafeExternalUrl(item.url) && (
+              <a
                 href={item.url}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 className="item-readlink"
                 aria-label="Read original article (opens in new tab)"
               >
                 <ExternalLink size={11} /> Read original article
-              </Link>
+              </a>
             )}
           </div>
+
+          {item.url && isSafeExternalUrl(item.url) && (
+            <section className="item-publication" aria-label="Original publication preview">
+              <p className="item-publication-kicker">FROM THE ORIGINAL PUBLICATION</p>
+              <ArticlePreview url={item.url} title={item.title ?? "Article"} variant="feature" />
+            </section>
+          )}
 
           {/* Comments */}
           <div>
@@ -219,10 +262,10 @@ function CommentNode({
       transition={{ duration: 0.25 }}
       className="comment"
     >
-      <p className="comment-author">{comment.author}</p>
+      <p className="comment-author">{comment.author ?? "unknown"}</p>
       <div
         className="comment-body"
-        dangerouslySetInnerHTML={{ __html: comment.text }}
+        dangerouslySetInnerHTML={{ __html: sanitizeCommentHtml(comment.text ?? "") }}
       />
       {hasChildren && (
         <button
